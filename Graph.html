@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Sales Graph</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            line-height: 1.6;
+            transition: background-color 0.4s ease, color 0.4s ease;
+        }
+        body.dark {
+            background-color: #0f172a;
+            color: #e2e8f0;
+        }
+        header {
+            background: linear-gradient(135deg, #1e293b, #334155);
+            color: white;
+            padding: 28px 48px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        body.dark header {
+            background: linear-gradient(135deg, #020617, #1e293b);
+        }
+        .title {
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+        }
+        .datetime {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+        .theme-toggle {
+            cursor: pointer;
+            width: 56px;
+            height: 30px;
+            background: #cbd5e1;
+            border-radius: 50px;
+            position: relative;
+            transition: background 0.3s ease;
+            padding: 3px;
+            display: flex;
+            align-items: center;
+        }
+        body.dark .theme-toggle {
+            background: #475569;
+        }
+        .theme-toggle::before {
+            content: '';
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+        body.dark .theme-toggle::before {
+            transform: translateX(26px);
+        }
+        .theme-icons {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 8px;
+        }
+        .theme-icon-svg {
+            width: 18px;
+            height: 18px;
+            stroke: white;
+            stroke-width: 2;
+            fill: none;
+            transition: opacity 0.3s ease;
+        }
+        .sun-icon-svg {
+            opacity: 1;
+        }
+        body.dark .sun-icon-svg {
+            opacity: 0;
+        }
+        .moon-icon-svg {
+            opacity: 0;
+        }
+        body.dark .moon-icon-svg {
+            opacity: 1;
+        }
+
+        main {
+            max-width: 1320px;
+            margin: 48px auto;
+            padding: 0 32px;
+        }
+        h1 {
+            text-align: center;
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #1e293b;
+        }
+        body.dark h1 {
+            color: #e2e8f0;
+        }
+        .subtitle {
+            text-align: center;
+            font-size: 18px;
+            color: #64748b;
+            margin-bottom: 48px;
+            font-weight: 500;
+        }
+        body.dark .subtitle {
+            color: #94a3b8;
+        }
+        .chart-container {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+            margin-bottom: 64px;
+            height: 600px;
+        }
+        body.dark .chart-container {
+            background: #1e293b;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        /* Fixed Button Section */
+        .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin: 48px 0 32px 0;
+            flex-wrap: wrap;
+        }
+        .back-btn, .history-btn {
+            padding: 14px 32px;
+            border: none;
+            border-radius: 8px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+        .back-btn {
+            background: #3b82f6;
+            color: white;
+        }
+        .back-btn:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+        }
+        .history-btn {
+            background: #6366f1;
+            color: white;
+        }
+        .history-btn:hover {
+            background: #4f46e5;
+            transform: translateY(-2px);
+        }
+
+        canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+        @media (max-width: 768px) {
+            header {
+                padding: 20px 24px;
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            .header-right { gap: 20px; }
+            .title { font-size: 28px; }
+            main { padding: 0 20px; margin: 40px auto; }
+            .chart-container { padding: 24px; height: 400px; }
+            .button-group { gap: 12px; }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <div class="title">Daily Sales Graph</div>
+        <div class="header-right">
+            <div class="datetime" id="datetime"></div>
+            <div class="theme-toggle" id="themeToggle">
+                <div class="theme-icons">
+                    <!-- Sun Icon (Light Mode) -->
+                    <svg class="theme-icon-svg sun-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="5"/>
+                        <line x1="12" y1="1" x2="12" y2="3"/>
+                        <line x1="12" y1="21" x2="12" y2="23"/>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                        <line x1="1" y1="12" x2="3" y2="12"/>
+                        <line x1="21" y1="12" x2="23" y2="12"/>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                    </svg>
+                    <!-- Moon Icon (Dark Mode) -->
+                    <svg class="theme-icon-svg moon-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <h1>Daily Sales Trend</h1>
+        <p class="subtitle">Visual representation of daily total sales over time</p>
+
+        <div class="chart-container">
+            <canvas id="salesChart"></canvas>
+        </div>
+
+        <!-- Fixed Button Section -->
+        <div class="button-group">
+            <button class="back-btn" onclick="window.location.href='home.html'">Back to Dashboard</button>
+            <button class="history-btn" onclick="window.location.href='Historypage.html'">View Sales History</button>
+        </div>
+    </main>
+
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+        if (localStorage.getItem('theme') === 'dark') {
+            body.classList.add('dark');
+        }
+        themeToggle.addEventListener('click', () => {
+            body.classList.toggle('dark');
+            localStorage.setItem('theme', body.classList.contains('dark') ? 'dark' : 'light');
+            updateChartColors();
+        });
+
+        // Live Date & Time
+        function updateDateTime() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const date = now.toLocaleDateString('en-US', options);
+            const time = now.toLocaleTimeString('en-US');
+            document.getElementById('datetime').innerText = `${date} | ${time}`;
+        }
+        updateDateTime();
+        setInterval(updateDateTime, 1000);
+
+        // Chart Setup
+        const ctx = document.getElementById('salesChart').getContext('2d');
+        let chart;
+
+        const STORAGE_KEY = 'shopSalesData';
+
+        function getAllDatesSales() {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            if (!stored) return { labels: [], data: [] };
+
+            const sales = JSON.parse(stored);
+            const dailyTotals = {};
+
+            sales.forEach(sale => {
+                if (!dailyTotals[sale.date]) {
+                    dailyTotals[sale.date] = 0;
+                }
+                dailyTotals[sale.date] += sale.total;
+            });
+
+            const sortedDates = Object.keys(dailyTotals).sort();
+            const labels = sortedDates.map(date => {
+                const [y, m, d] = date.split('-');
+                return new Date(y, m-1, d).toLocaleDateString('en-US', { day: 'numeric', month: 'short' });
+            });
+            const data = sortedDates.map(date => dailyTotals[date].toFixed(2));
+
+            return { labels, data };
+        }
+
+        function updateChartColors() {
+            const isDark = body.classList.contains('dark');
+            const textColor = isDark ? '#e2e8f0' : '#1e293b';
+            const gridColor = isDark ? '#334155' : '#e2e8f0';
+
+            chart.options.scales.x.grid.color = gridColor;
+            chart.options.scales.y.grid.color = gridColor;
+            chart.options.scales.x.ticks.color = textColor;
+            chart.options.scales.y.ticks.color = textColor;
+            chart.options.plugins.title.color = textColor;
+            chart.options.plugins.legend.labels.color = textColor;
+
+            chart.update();
+        }
+
+        function createChart() {
+            const { labels, data } = getAllDatesSales();
+
+            if (labels.length === 0) {
+                labels.push('No data available');
+                data.push(0);
+            }
+
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Daily Sales (₹)',
+                        data: data,
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        borderColor: '#3b82f6',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#3b82f6',
+                        pointRadius: 5,
+                        pointHoverRadius: 8,
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: false
+                        },
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                font: { size: 16 },
+                                padding: 20
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `₹ ${context.parsed.y}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { drawBorder: false },
+                            ticks: {
+                                callback: value => '₹' + value,
+                                font: { size: 14 }
+                            }
+                        },
+                        x: {
+                            grid: { drawBorder: false },
+                            ticks: { font: { size: 14 } }
+                        }
+                    }
+                }
+            });
+
+            updateChartColors();
+        }
+
+        createChart();
+    </script>
+</body>
+</html>

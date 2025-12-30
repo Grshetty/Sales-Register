@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales History</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            line-height: 1.6;
+            transition: background-color 0.4s ease, color 0.4s ease;
+        }
+        body.dark {
+            background-color: #0f172a;
+            color: #e2e8f0;
+        }
+        header {
+            background: linear-gradient(135deg, #1e293b, #334155);
+            color: white;
+            padding: 28px 48px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        body.dark header {
+            background: linear-gradient(135deg, #020617, #1e293b);
+        }
+        .title {
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+        }
+        .datetime {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+        .theme-toggle {
+            cursor: pointer;
+            width: 56px;
+            height: 30px;
+            background: #cbd5e1;
+            border-radius: 50px;
+            position: relative;
+            transition: background 0.3s ease;
+            padding: 3px;
+            display: flex;
+            align-items: center;
+        }
+        body.dark .theme-toggle {
+            background: #475569;
+        }
+        .theme-toggle::before {
+            content: '';
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+        body.dark .theme-toggle::before {
+            transform: translateX(26px);
+        }
+        .theme-icons {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 8px;
+        }
+        .theme-icon-svg {
+            width: 18px;
+            height: 18px;
+            stroke: white;
+            stroke-width: 2;
+            fill: none;
+            transition: opacity 0.3s ease;
+        }
+        .sun-icon-svg {
+            opacity: 1;
+        }
+        body.dark .sun-icon-svg {
+            opacity: 0;
+        }
+        .moon-icon-svg {
+            opacity: 0;
+        }
+        body.dark .moon-icon-svg {
+            opacity: 1;
+        }
+
+        main {
+            max-width: 1320px;
+            margin: 48px auto;
+            padding: 40px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+        }
+        body.dark main {
+            background: #1e293b;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 28px;
+            font-size: 28px;
+            color: #1e293b;
+            font-weight: 600;
+            position: relative;
+            padding-bottom: 12px;
+        }
+        body.dark h2 {
+            color: #e2e8f0;
+        }
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: #3b82f6;
+            border-radius: 2px;
+        }
+        .date-selector {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        label {
+            font-size: 17px;
+            font-weight: 600;
+            color: #374151;
+            margin-right: 16px;
+        }
+        body.dark label {
+            color: #cbd5e1;
+        }
+        input[type="date"] {
+            padding: 14px 16px;
+            font-size: 16px;
+            border: 1px solid #e2e8f0;
+            background: white;
+            color: #1e293b;
+            border-radius: 8px;
+            transition: border-color 0.3s ease;
+        }
+        body.dark input[type="date"] {
+            border-color: #475569;
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+        input[type="date"]:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 32px;
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+        }
+        body.dark table {
+            background: #1e293b;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        th {
+            background: #1e293b;
+            color: white;
+            padding: 18px 20px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 16px;
+        }
+        body.dark th {
+            background: #020617;
+        }
+        td {
+            padding: 18px 20px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        body.dark td {
+            border-bottom: 1px solid #334155;
+        }
+        tr:hover {
+            background-color: #f1f5f9;
+        }
+        body.dark tr:hover {
+            background-color: #334155;
+        }
+        .total-section {
+            margin-top: 64px;
+            padding: 40px;
+            background: #f0f9ff;
+            border-radius: 20px;
+            text-align: center;
+            border: 1px solid #dbeafe;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.08);
+        }
+        body.dark .total-section {
+            background: #1e293b;
+            border: 1px solid #334155;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .total-label {
+            font-size: 22px;
+            color: #475569;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        body.dark .total-label {
+            color: #94a3b8;
+        }
+        .total-section span:last-child {
+            font-size: 48px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        body.dark .total-section span:last-child {
+            color: #e2e8f0;
+        }
+
+        /* Button Section Fixes */
+        .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin: 48px 0 32px 0;
+            flex-wrap: wrap;
+        }
+        .back-btn, .history-btn {
+            padding: 14px 32px;
+            border: none;
+            border-radius: 8px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+        .back-btn {
+            background: #3b82f6;
+            color: white;
+        }
+        .back-btn:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+        }
+        .history-btn {
+            background: #6366f1;
+            color: white;
+        }
+        .history-btn:hover {
+            background: #4f46e5;
+            transform: translateY(-2px);
+        }
+
+        .no-data {
+            text-align: center;
+            font-size: 19px;
+            color: #64748b;
+            margin: 80px 0;
+            font-weight: 500;
+        }
+        body.dark .no-data {
+            color: #94a3b8;
+        }
+        @media print {
+            header, .button-group, .theme-toggle { display: none !important; }
+            body { background: white; color: #000; }
+            main { margin: 0; padding: 40px; box-shadow: none; background: white; }
+            h2 { text-align: center; font-size: 24pt; margin-bottom: 40px; color: #000; }
+            h2::after { display: none; }
+            table { font-size: 14pt; box-shadow: none; background: white; }
+            th { background: #1e293b !important; }
+            .total-section { margin-top: 60px; padding: 40px; font-size: 32pt; background: #f0f9ff; color: #000; border: none; }
+            .total-label { font-size: 24pt; }
+        }
+        @media (max-width: 768px) {
+            header {
+                padding: 20px 24px;
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            .header-right { gap: 20px; }
+            .title { font-size: 28px; }
+            main {
+                margin: 20px auto;
+                padding: 32px;
+            }
+            .date-selector {
+                flex-direction: column;
+                gap: 12px;
+                align-items: center;
+            }
+            label { margin-right: 0; margin-bottom: 8px; }
+            h2 { font-size: 26px; }
+            .button-group { gap: 12px; }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <div class="title">Sales History</div>
+        <div class="header-right">
+            <div class="datetime" id="datetime"></div>
+            <div class="theme-toggle" id="themeToggle">
+                <div class="theme-icons">
+                    <!-- Sun Icon (Light Mode) -->
+                    <svg class="theme-icon-svg sun-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="5"/>
+                        <line x1="12" y1="1" x2="12" y2="3"/>
+                        <line x1="12" y1="21" x2="12" y2="23"/>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                        <line x1="1" y1="12" x2="3" y2="12"/>
+                        <line x1="21" y1="12" x2="23" y2="12"/>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                    </svg>
+                    <!-- Moon Icon (Dark Mode) -->
+                    <svg class="theme-icon-svg moon-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <h2>Date-wise Sales History</h2>
+
+        <div class="date-selector">
+            <label for="dateInput">Select Date:</label>
+            <input type="date" id="dateInput">
+        </div>
+
+        <h2 id="selectedDateTitle">Sales for Selected Date</h2>
+
+        <table id="historyTable">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Item Name</th>
+                    <th>Quantity</th>
+                    <th>Unit Price (₹)</th>
+                    <th>Total (₹)</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+        <div class="no-data" id="noDataMessage">Please select a date to view sales history.</div>
+
+        <div class="total-section" id="totalSection" style="display: none;">
+            <span class="total-label">Total for this Date</span>
+            <span>₹ <span id="dateTotal">0.00</span></span>
+        </div>
+
+        <!-- Fixed Button Section -->
+        <div class="button-group">
+            <button class="back-btn" onclick="window.location.href='home.html'">Back to Main Page</button>
+            <button class="history-btn" onclick="window.location.href='Graph.html'">View Sales Graph</button>
+        </div>
+    </main>
+
+    <script>
+        // Theme Toggle Functionality
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+
+        if (localStorage.getItem('theme') === 'dark') {
+            body.classList.add('dark');
+        }
+
+        themeToggle.addEventListener('click', () => {
+            body.classList.toggle('dark');
+            const isDark = body.classList.contains('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        });
+
+        // Live Date & Time
+        function updateDateTime() {
+            const now = new Date();
+            const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const date = now.toLocaleDateString('en-US', dateOptions);
+            const time = now.toLocaleTimeString('en-US');
+            document.getElementById('datetime').innerText = `${date} | ${time}`;
+        }
+        updateDateTime();
+        setInterval(updateDateTime, 1000);
+
+        const STORAGE_KEY = 'shopSalesData';
+        let allSales = [];
+
+        const tableBody = document.querySelector('#historyTable tbody');
+        const dateInput = document.getElementById('dateInput');
+        const selectedDateTitle = document.getElementById('selectedDateTitle');
+        const dateTotalSpan = document.getElementById('dateTotal');
+        const totalSection = document.getElementById('totalSection');
+        const noDataMessage = document.getElementById('noDataMessage');
+
+        // Load data from localStorage
+        function loadSales() {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            if (stored) {
+                try {
+                    allSales = JSON.parse(stored);
+                } catch (e) {
+                    allSales = [];
+                }
+            } else {
+                allSales = [];
+            }
+        }
+
+        // Display sales for a specific date (YYYY-MM-DD)
+        function showSalesForDate(dateStr) {
+            tableBody.innerHTML = '';
+            totalSection.style.display = 'none';
+            noDataMessage.style.display = 'block';
+            noDataMessage.textContent = 'Please select a date to view sales history.';
+
+            if (!dateStr) {
+                selectedDateTitle.textContent = 'Sales for Selected Date';
+                return;
+            }
+
+            const formatted = new Date(dateStr).toLocaleDateString('en-US', {
+                weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
+            });
+            selectedDateTitle.textContent = `Sales on ${formatted}`;
+
+            const daySales = allSales.filter(sale => sale.date === dateStr);
+
+            if (daySales.length === 0) {
+                noDataMessage.textContent = 'No sales recorded for this date.';
+                return;
+            }
+
+            noDataMessage.style.display = 'none';
+
+            // Sort by serialNo
+            daySales.sort((a, b) => a.serialNo - b.serialNo);
+
+            daySales.forEach((sale, idx) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${idx + 1}</td>
+                    <td>${sale.itemName}</td>
+                    <td>${sale.quantity}</td>
+                    <td>${sale.price.toFixed(2)}</td>
+                    <td>${sale.total.toFixed(2)}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+
+            const dayTotal = daySales.reduce((sum, s) => sum + s.total, 0);
+            dateTotalSpan.textContent = dayTotal.toFixed(2);
+            totalSection.style.display = 'block';
+        }
+
+        // On date change
+        dateInput.addEventListener('change', (e) => {
+            showSalesForDate(e.target.value);
+        });
+
+        // Set default to today and prevent future dates
+        const today = new Date();
+        const todayStr = today.toISOString().split('T')[0];
+        dateInput.value = todayStr;
+        dateInput.max = todayStr;
+
+        // Load and display today's sales by default
+        loadSales();
+        showSalesForDate(todayStr);
+    </script>
+</body>
+</html>

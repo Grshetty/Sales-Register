@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Register</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            line-height: 1.6;
+            transition: background-color 0.4s ease, color 0.4s ease;
+        }
+        body.dark {
+            background-color: #0f172a;
+            color: #e2e8f0;
+        }
+        header {
+            background: linear-gradient(135deg, #1e293b, #334155);
+            color: white;
+            padding: 28px 48px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        body.dark header {
+            background: linear-gradient(135deg, #020617, #1e293b);
+        }
+        .title {
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+        }
+        .datetime {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+        .theme-toggle {
+            cursor: pointer;
+            width: 56px;
+            height: 30px;
+            background: #cbd5e1;
+            border-radius: 50px;
+            position: relative;
+            transition: background 0.3s ease;
+            padding: 3px;
+            display: flex;
+            align-items: center;
+        }
+        body.dark .theme-toggle {
+            background: #475569;
+        }
+        .theme-toggle::before {
+            content: '';
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+        body.dark .theme-toggle::before {
+            transform: translateX(26px);
+        }
+        .theme-icons {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 8px;
+        }
+        .theme-icon-svg {
+            width: 18px;
+            height: 18px;
+            stroke: white;
+            stroke-width: 2;
+            fill: none;
+            transition: opacity 0.3s ease;
+        }
+        .sun-icon-svg { opacity: 1; }
+        body.dark .sun-icon-svg { opacity: 0; }
+        .moon-icon-svg { opacity: 0; }
+        body.dark .moon-icon-svg { opacity: 1; }
+
+        .settings-btn {
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s ease;
+        }
+        .settings-btn:hover {
+            background: rgba(255,255,255,0.25);
+        }
+
+        .settings-dropdown {
+            position: absolute;
+            top: 90px;
+            right: 48px;
+            width: 320px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            overflow: hidden;
+            display: none;
+            z-index: 1000;
+        }
+        body.dark .settings-dropdown {
+            background: #1e293b;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+        .settings-dropdown.show {
+            display: block;
+        }
+        .profile-section {
+            padding: 24px;
+            text-align: center;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        body.dark .profile-section {
+            border-bottom: 1px solid #334155;
+        }
+        .avatar-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .avatar-option {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            overflow: hidden;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: border 0.3s ease;
+        }
+        .avatar-option.selected {
+            border: 3px solid #3b82f6;
+        }
+        .avatar-option img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .current-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin: 0 auto 16px;
+            border: 4px solid #3b82f6;
+        }
+        .current-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .username {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .settings-list {
+            list-style: none;
+        }
+        .settings-item {
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            color: black;
+        }
+        .settings-item:hover {
+            background: #f1f5f9;
+        } 
+         body.dark .settings-item{
+            color: white;
+         }
+        body.dark .settings-item:hover {
+            background: #334155;
+        }
+        .settings-item svg {
+            width: 20px;
+            height: 20px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+        }
+        .settings-item span {
+            flex: 1;
+            font-size: 16px;
+        }
+        .logout {
+            color: #ef4444;
+        }
+
+        main {
+            max-width: 1320px;
+            margin: 48px auto;
+            padding: 0 32px;
+        }
+        .top-buttons {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 48px;
+            flex-wrap: wrap;
+        }
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 24px;
+            margin-bottom: 64px;
+        }
+        .card {
+            background: white;
+            padding: 32px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        body.dark .card {
+            background: #1e293b;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+        }
+        .card h3 {
+            font-size: 18px;
+            color: #64748b;
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+        body.dark .card h3 {
+            color: #94a3b8;
+        }
+        .card .amount {
+            font-size: 44px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        body.dark .card .amount {
+            color: #e2e8f0;
+        }
+        .card .diff {
+            font-size: 20px;
+            margin-top: 12px;
+            font-weight: 600;
+        }
+        .positive { color: #059669; }
+        .negative { color: #dc2626; }
+        .neutral { color: #64748b; }
+        body.dark .neutral { color: #94a3b8; }
+
+        h2 {
+            margin-bottom: 28px;
+            font-size: 28px;
+            color: #1e293b;
+            font-weight: 600;
+            position: relative;
+            padding-bottom: 12px;
+        }
+        body.dark h2 {
+            color: #e2e8f0;
+        }
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 80px;
+            height: 4px;
+            background: #3b82f6;
+            border-radius: 2px;
+        }
+
+        form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+            align-items: end;
+            margin-bottom: 48px;
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+        }
+        body.dark form {
+            background: #1e293b;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        label {
+            font-weight: 600;
+            color: #374151;
+            font-size: 16px;
+        }
+        body.dark label {
+            color: #cbd5e1;
+        }
+        input, select {
+            padding: 14px 16px;
+            border: 1px solid #e2e8f0;
+            background: white;
+            color: #1e293b;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        body.dark input, body.dark select {
+            border-color: #475569;
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+        button {
+            padding: 14px 32px;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        button:hover {
+            background: #2563eb;
+        }
+        .clear-btn {
+            background: #6b7280;
+            grid-column: 1 / -1;
+            justify-self: start;
+            margin-top: 16px;
+        }
+        .clear-btn:hover {
+            background: #4b5563;
+        }
+        .history-btn, .print-btn {
+            padding: 14px 32px;
+            border: none;
+            border-radius: 8px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        .print-btn {
+            background: #0891b2;
+        }
+        .print-btn:hover {
+            background: #0e7490;
+        }
+        .history-btn {
+            background: #4f46e5;
+        }
+        .history-btn:hover {
+            background: #4338ca;
+        }
+        .error {
+            color: #dc2626;
+            font-size: 15px;
+            grid-column: 1 / -1;
+            margin-top: 8px;
+            font-weight: 500;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 32px;
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+        }
+        body.dark table {
+            background: #1e293b;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        th {
+            background: #1e293b;
+            color: white;
+            padding: 18px 20px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 16px;
+        }
+        body.dark th {
+            background: #020617;
+        }
+        td {
+            padding: 18px 20px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        body.dark td {
+            border-bottom: 1px solid #334155;
+        }
+        tr:hover {
+            background-color: #f1f5f9;
+        }
+        body.dark tr:hover {
+            background-color: #334155;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        .edit-btn {
+            background: #059669;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        .edit-btn:hover {
+            background: #047857;
+        }
+        .save-btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            display: none;
+        }
+        .save-btn:hover {
+            background: #2563eb;
+        }
+        .delete-btn {
+            background: #6b7280;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        .delete-btn:hover {
+            background: #4b5563;
+        }
+        .total-section {
+            margin-top: 64px;
+            padding: 40px;
+            background: #f0f9ff;
+            border-radius: 20px;
+            text-align: center;
+            border: 1px solid #dbeafe;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.08);
+        }
+        body.dark .total-section {
+            background: #1e293b;
+            border: 1px solid #334155;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .total-label {
+            font-size: 22px;
+            color: #475569;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        body.dark .total-label {
+            color: #94a3b8;
+        }
+        .total-section span:last-child {
+            font-size: 48px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        body.dark .total-section span:last-child {
+            color: #e2e8f0;
+        }
+
+        @media print {
+            @page { margin: 1cm; }
+            body { background: white !important; color: #000 !important; font-size: 12pt; }
+            header, .top-buttons, .dashboard, form, .clear-btn, .action-buttons, .theme-toggle, .settings-btn {
+                display: none !important;
+            }
+            main { margin: 0; padding: 20px; max-width: none; }
+            .print-header { text-align: center; margin-bottom: 30px; border-bottom: 3px solid #1e293b; padding-bottom: 15px; }
+            .print-header h1 { font-size: 28pt; font-weight: 700; margin-bottom: 8px; }
+            h2 { text-align: center; font-size: 20pt; margin: 40px 0 20px 0; color: #000 !important; position: relative; }
+            h2::after { bottom: -10px; left: 50%; transform: translateX(-50%); width: 100px; height: 4px; background: #3b82f6; }
+            table { box-shadow: none; background: white !important; }
+            th { background: #1e293b !important; color: white !important; padding: 14px 12px; font-size: 13pt; }
+            td { padding: 14px 12px; border-bottom: 1px solid #e5e7eb; font-size: 12pt; }
+            tr:nth-child(even) { background-color: #f9fafb; }
+            .total-section { margin-top: 50px; padding: 30px; background: #f0f9ff !important; border: 2px solid #3b82f6; border-radius: 12px; page-break-inside: avoid; }
+            .total-label { font-size: 18pt; color: #1e40af !important; }
+            .total-section span:last-child { font-size: 36pt; font-weight: 800; color: #1e293b !important; }
+        }
+
+        @media (max-width: 768px) {
+            header { padding: 20px 24px; flex-direction: column; gap: 20px; text-align: center; }
+            .header-right { gap: 20px; }
+            .settings-dropdown { right: 24px; width: 280px; top: 160px; }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <div class="title">Sales Register</div>
+        <div class="header-right">
+            <div class="datetime" id="datetime"></div>
+            <div class="theme-toggle" id="themeToggle">
+                <div class="theme-icons">
+                    <svg class="theme-icon-svg sun-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="5"/>
+                        <line x1="12" y1="1" x2="12" y2="3"/>
+                        <line x1="12" y1="21" x2="12" y2="23"/>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                        <line x1="1" y1="12" x2="3" y2="12"/>
+                        <line x1="21" y1="12" x2="23" y2="12"/>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                    </svg>
+                    <svg class="theme-icon-svg moon-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                </div>
+            </div>
+            <div class="settings-btn" id="settingsBtn">
+                <svg viewBox="0 0 24 24" width="24" height="24" stroke="white" stroke-width="2" fill="none">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                </svg>
+            </div>
+        </div>
+
+        <div class="settings-dropdown" id="settingsDropdown">
+            <div class="profile-section">
+                <div class="current-avatar" id="currentAvatar">
+                    <img src="https://i.pravatar.cc/150?img=1" alt="Profile Avatar">
+                </div>
+                <div class="username">Admin User</div>
+                <div class="avatar-grid" id="avatarGrid">
+                    <!-- Filled by JavaScript -->
+                </div>
+            </div>
+            <ul class="settings-list">
+                <li class="settings-item" onclick="window.location.href='profile.html'">
+                    <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                    <span>View Profile</span>
+                </li>
+                <li class="settings-item" onclick="window.location.href='changepassword.html'">
+                    <svg viewBox="0 0 24 24"><path d="M12 1C8.68 1 6 3.68 6 7v2H5c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V11c0-1.1-.9-2-2-2h-1V7c0-3.32-2.68-6-6-6zm0 4c1.1 0 2 .9 2 2v2H10V7c0-1.1.9-2 2-2zm0 8c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2z"/></svg>
+                    <span>Change Password</span>
+                </li>
+                <li class="settings-item" id="themeOption">
+                    <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-9 9c0 4.97 4.03 9 9 9a9 9 0 0 0 0-18zm0 16c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg>
+                    <span>Toggle Theme</span>
+                </li>
+                <li class="settings-item logout" id="logoutOption">
+                    <svg viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.59L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+                    <span>Logout</span>
+                </li>
+            </ul>
+        </div>
+    </header>
+
+    <main>
+        <div class="print-header">
+            <h1>Sales Register - Daily Report</h1>
+        </div>
+
+        <div class="top-buttons">
+            <button class="print-btn" onclick="window.print()">Print Today's Sales List</button>
+            <button class="history-btn" onclick="window.location.href='Historypage.html'">View Sales History</button>
+            <button class="history-btn" onclick="window.location.href='Graph.html'">View Sales Graph</button>
+        </div>
+
+        <div class="dashboard">
+            <div class="card">
+                <h3>Today’s Total</h3>
+                <div class="amount">₹ <span id="todayTotal">0.00</span></div>
+            </div>
+            <div class="card">
+                <h3>Yesterday’s Total</h3>
+                <div class="amount">₹ <span id="yesterdayTotal">0.00</span></div>
+            </div>
+            <div class="card">
+                <h3>Difference</h3>
+                <div class="amount diff" id="differenceAmount">₹ 0.00</div>
+                <div class="diff" id="differenceText"></div>
+            </div>
+        </div>
+
+        <h2>Sales Entry Form</h2>
+        <form id="salesForm" novalidate>
+            <div>
+                <label for="itemName">Item Name</label>
+                <input type="text" id="itemName" required minlength="2" maxlength="50">
+            </div>
+            <div>
+                <label for="quantity">Quantity</label>
+                <input type="number" id="quantity" min="0.01" step="any" value="1" required>
+            </div>
+            <div>
+                <label for="unit">Unit</label>
+                <select id="unit" required>
+                    <option value="Piece">Piece</option>
+                    <option value="kg">kg</option>
+                    <option value="gram">gram</option>
+                    <option value="liter">liter</option>
+                    <option value="ml">ml</option>
+                    <option value="dozen">dozen</option>
+                    <option value="box">box</option>
+                </select>
+            </div>
+            <div>
+                <label for="price">Unit Price (₹)</label>
+                <input type="number" id="price" min="0.01" step="0.01" required>
+            </div>
+            <button type="submit">Add Sale</button>
+            <button type="button" class="clear-btn" id="clearAll">Clear Today's Sales</button>
+            <div class="error" id="formError"></div>
+        </form>
+
+        <h2 id="recordsTitle">Today’s Sales List</h2>
+        <table id="salesTable">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Item Name</th>
+                    <th>Quantity & Unit</th>
+                    <th>Unit Price (₹)</th>
+                    <th>Total (₹)</th>
+                    <th class="no-print">Action</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+        <div class="total-section">
+            <span class="total-label">Daily Total</span>
+            <span>₹ <span id="dailyTotal">0.00</span></span>
+        </div>
+    </main>
+
+    <script>
+        // Avatar selection
+        const defaultAvatars = [
+            'https://i.pravatar.cc/150?img=1', 'https://i.pravatar.cc/150?img=5',
+            'https://i.pravatar.cc/150?img=8', 'https://i.pravatar.cc/150?img=12',
+            'https://i.pravatar.cc/150?img=15', 'https://i.pravatar.cc/150?img=20',
+            'https://i.pravatar.cc/150?img=25', 'https://i.pravatar.cc/150?img=30',
+            'https://i.pravatar.cc/150?img=35', 'https://i.pravatar.cc/150?img=40'
+        ];
+
+        let selectedAvatar = localStorage.getItem('selectedAvatar') || defaultAvatars[0];
+        document.querySelector('#currentAvatar img').src = selectedAvatar;
+
+        const avatarGrid = document.getElementById('avatarGrid');
+        defaultAvatars.forEach(src => {
+            const div = document.createElement('div');
+            div.className = 'avatar-option';
+            if (src === selectedAvatar) div.classList.add('selected');
+            const img = document.createElement('img');
+            img.src = src;
+            img.alt = 'Avatar';
+            div.appendChild(img);
+            div.addEventListener('click', () => {
+                selectedAvatar = src;
+                localStorage.setItem('selectedAvatar', src);
+                document.querySelector('#currentAvatar img').src = src;
+                document.querySelectorAll('.avatar-option').forEach(opt => opt.classList.remove('selected'));
+                div.classList.add('selected');
+            });
+            avatarGrid.appendChild(div);
+        });
+
+        // Settings dropdown toggle
+        const settingsBtn = document.getElementById('settingsBtn');
+        const settingsDropdown = document.getElementById('settingsDropdown');
+        settingsBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            settingsDropdown.classList.toggle('show');
+        });
+        document.addEventListener('click', (e) => {
+            if (!settingsDropdown.contains(e.target) && !settingsBtn.contains(e.target)) {
+                settingsDropdown.classList.remove('show');
+            }
+        });
+
+        // Theme toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+        if (localStorage.getItem('theme') === 'dark') {
+            body.classList.add('dark');
+        }
+        themeToggle.addEventListener('click', () => {
+            body.classList.toggle('dark');
+            localStorage.setItem('theme', body.classList.contains('dark') ? 'dark' : 'light');
+        });
+        document.getElementById('themeOption').addEventListener('click', () => {
+            themeToggle.click();
+        });
+
+        // Logout from dropdown
+        document.getElementById('logoutOption').addEventListener('click', () => {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('isLoggedIn');
+                localStorage.removeItem('shopName');
+                window.location.href = 'index.html';
+            }
+        });
+
+        // Live Date & Time
+        function updateDateTime() {
+            const now = new Date();
+            const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const date = now.toLocaleDateString('en-US', dateOptions);
+            const time = now.toLocaleTimeString('en-US');
+            document.getElementById('datetime').innerText = `${date} | ${time}`;
+        }
+        updateDateTime();
+        setInterval(updateDateTime, 1000);
+
+        // Sales Logic with Unit Support
+        function getDateString(date) {
+            return date.toISOString().split('T')[0];
+        }
+
+        const today = new Date();
+        const todayDate = getDateString(today);
+        const yesterday = new Date(today);
+        yesterday.setDate(yesterday.getDate() - 1);
+        const yesterdayDate = getDateString(yesterday);
+
+        const form = document.getElementById('salesForm');
+        const tableBody = document.querySelector('#salesTable tbody');
+        const dailyTotalSpan = document.getElementById('dailyTotal');
+        const todayTotalSpan = document.getElementById('todayTotal');
+        const yesterdayTotalSpan = document.getElementById('yesterdayTotal');
+        const differenceAmountSpan = document.getElementById('differenceAmount');
+        const differenceTextSpan = document.getElementById('differenceText');
+        const formError = document.getElementById('formError');
+        const clearAllBtn = document.getElementById('clearAll');
+        const recordsTitle = document.getElementById('recordsTitle');
+
+        const STORAGE_KEY = 'shopSalesData';
+        let sales = [];
+        let serialNo = 1;
+        let editingRow = null;
+
+        function loadFromLocalStorage() {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            if (stored) {
+                try { sales = JSON.parse(stored); } catch (e) { sales = []; localStorage.removeItem(STORAGE_KEY); }
+            }
+            renderTodaySales();
+            updateAllTotals();
+        }
+
+        function renderTodaySales() {
+            const todaySales = sales.filter(s => s.date === todayDate);
+            serialNo = todaySales.length > 0 ? Math.max(...todaySales.map(s => s.serialNo)) + 1 : 1;
+
+            tableBody.innerHTML = '';
+            todaySales.forEach(sale => addRowToTable(sale));
+
+            const todayFormatted = today.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+            recordsTitle.textContent = `Today’s Sales List - ${todayFormatted}`;
+        }
+
+        function updateAllTotals() {
+            const todaySales = sales.filter(s => s.date === todayDate);
+            const yesterdaySales = sales.filter(s => s.date === yesterdayDate);
+
+            const todayTotal = todaySales.reduce((sum, s) => sum + s.total, 0);
+            const yesterdayTotal = yesterdaySales.reduce((sum, s) => sum + s.total, 0);
+
+            todayTotalSpan.textContent = todayTotal.toFixed(2);
+            yesterdayTotalSpan.textContent = yesterdayTotal.toFixed(2);
+            dailyTotalSpan.textContent = todayTotal.toFixed(2);
+
+            const difference = todayTotal - yesterdayTotal;
+            differenceAmountSpan.textContent = `₹ ${Math.abs(difference).toFixed(2)}`;
+
+            if (difference > 0) {
+                differenceAmountSpan.className = 'diff positive';
+                differenceTextSpan.textContent = '↑ Profit';
+                differenceTextSpan.className = 'positive';
+            } else if (difference < 0) {
+                differenceAmountSpan.className = 'diff negative';
+                differenceTextSpan.textContent = '↓ Drop';
+                differenceTextSpan.className = 'negative';
+            } else {
+                differenceAmountSpan.className = 'diff neutral';
+                differenceTextSpan.textContent = 'No Change';
+                differenceTextSpan.className = 'neutral';
+            }
+        }
+
+        function saveToLocalStorage() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(sales));
+        }
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            formError.textContent = '';
+
+            const itemName = document.getElementById('itemName').value.trim();
+            const quantity = parseFloat(document.getElementById('quantity').value);
+            const unit = document.getElementById('unit').value;
+            const price = parseFloat(document.getElementById('price').value);
+
+            if (!itemName || itemName.length < 2) {
+                formError.textContent = 'Please enter a valid item name (at least 2 characters).';
+                return;
+            }
+            if (isNaN(quantity) || quantity <= 0) {
+                formError.textContent = 'Quantity must be greater than 0.';
+                return;
+            }
+            if (isNaN(price) || price <= 0) {
+                formError.textContent = 'Price must be greater than 0.';
+                return;
+            }
+
+            const total = quantity * price;
+
+            if (editingRow) {
+                const indexInTable = Array.from(tableBody.children).indexOf(editingRow);
+                const todaySales = sales.filter(s => s.date === todayDate);
+                const oldSale = todaySales[indexInTable];
+
+                if (oldSale) {
+                    oldSale.itemName = itemName;
+                    oldSale.quantity = quantity;
+                    oldSale.unit = unit;
+                    oldSale.price = price;
+                    oldSale.total = total;
+
+                    editingRow.cells[1].textContent = itemName;
+                    editingRow.cells[2].textContent = `${quantity} ${unit}`;
+                    editingRow.cells[3].textContent = price.toFixed(2);
+                    editingRow.cells[4].textContent = total.toFixed(2);
+
+                    const saveBtn = editingRow.querySelector('.save-btn');
+                    const editBtn = editingRow.querySelector('.edit-btn');
+                    saveBtn.style.display = 'none';
+                    editBtn.style.display = 'inline-block';
+                    editingRow = null;
+                }
+            } else {
+                const sale = { date: todayDate, serialNo: serialNo++, itemName, quantity, unit, price, total };
+                sales.push(sale);
+                addRowToTable(sale);
+            }
+
+            updateAllTotals();
+            saveToLocalStorage();
+            form.reset();
+            document.getElementById('quantity').value = '1';
+            document.getElementById('unit').value = 'Piece';
+        });
+
+        function addRowToTable(sale) {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${sale.serialNo}</td>
+                <td>${sale.itemName}</td>
+                <td>${sale.quantity} ${sale.unit}</td>
+                <td>${sale.price.toFixed(2)}</td>
+                <td>${sale.total.toFixed(2)}</td>
+                <td class="no-print">
+                    <div class="action-buttons">
+                        <button class="edit-btn" onclick="editRow(this)">Edit</button>
+                        <button class="save-btn" onclick="saveRow(this)">Save</button>
+                        <button class="delete-btn" onclick="deleteRow(this)">Delete</button>
+                    </div>
+                </td>
+            `;
+            tableBody.appendChild(row);
+        }
+
+        window.editRow = function(button) {
+            const row = button.closest('tr');
+            editingRow = row;
+
+            const saveBtn = row.querySelector('.save-btn');
+            const editBtn = row.querySelector('.edit-btn');
+            saveBtn.style.display = 'inline-block';
+            editBtn.style.display = 'none';
+
+            document.getElementById('itemName').value = row.cells[1].textContent;
+            const qtyUnitText = row.cells[2].textContent.trim();
+            const parts = qtyUnitText.split(' ');
+            document.getElementById('quantity').value = parts[0];
+            document.getElementById('unit').value = parts[1] || 'Piece';
+            document.getElementById('price').value = row.cells[3].textContent;
+        };
+
+        window.saveRow = function() {
+            form.dispatchEvent(new Event('submit'));
+        };
+
+        window.deleteRow = function(button) {
+            if (confirm('Are you sure you want to delete this sale?')) {
+                const row = button.closest('tr');
+                const indexInTable = Array.from(tableBody.children).indexOf(row);
+                const todaySales = sales.filter(s => s.date === todayDate);
+                const saleToDelete = todaySales[indexInTable];
+
+                if (saleToDelete) {
+                    const globalIndex = sales.findIndex(s => s.date === todayDate && s.serialNo === saleToDelete.serialNo);
+                    if (globalIndex !== -1) {
+                        sales.splice(globalIndex, 1);
+                        row.remove();
+
+                        const remaining = sales.filter(s => s.date === todayDate);
+                        remaining.forEach((s, i) => {
+                            s.serialNo = i + 1;
+                            if (tableBody.children[i]) tableBody.children[i].cells[0].textContent = i + 1;
+                        });
+                        serialNo = remaining.length + 1;
+
+                        updateAllTotals();
+                        saveToLocalStorage();
+                    }
+                }
+            }
+        };
+
+        clearAllBtn.addEventListener('click', function() {
+            if (confirm("Are you sure you want to clear all of today's sales? This cannot be undone.")) {
+                sales = sales.filter(sale => sale.date !== todayDate);
+                serialNo = 1;
+                tableBody.innerHTML = '';
+                updateAllTotals();
+                saveToLocalStorage();
+            }
+        });
+
+        loadFromLocalStorage();
+    </script>
+</body>
+</html>

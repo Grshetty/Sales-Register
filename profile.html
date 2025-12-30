@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Profile</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            transition: background-color 0.4s ease, color 0.4s ease;
+        }
+        body.dark { background-color: #0f172a; color: #e2e8f0; }
+        header {
+            background: linear-gradient(135deg, #1e293b, #334155);
+            color: white;
+            padding: 28px 48px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        body.dark header { background: linear-gradient(135deg, #020617, #1e293b); }
+        .title { font-size: 32px; font-weight: 700; letter-spacing: -0.5px; }
+        .header-right { display: flex; align-items: center; gap: 32px; }
+        .datetime { font-size: 18px; opacity: 0.9; }
+
+        .theme-toggle {
+            cursor: pointer; width: 56px; height: 30px; background: #cbd5e1;
+            border-radius: 50px; position: relative; transition: background 0.3s ease;
+            padding: 3px; display: flex; align-items: center;
+        }
+        body.dark .theme-toggle { background: #475569; }
+        .theme-toggle::before {
+            content: ''; position: absolute; width: 24px; height: 24px;
+            background: white; border-radius: 50%; transition: transform 0.3s ease;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+        body.dark .theme-toggle::before { transform: translateX(26px); }
+        .theme-icons { position: relative; width: 100%; height: 100%; display: flex;
+            align-items: center; justify-content: space-between; padding: 0 8px; }
+        .theme-icon-svg { width: 18px; height: 18px; stroke: white; stroke-width: 2;
+            fill: none; transition: opacity 0.3s ease; }
+        .sun-icon-svg { opacity: 1; } body.dark .sun-icon-svg { opacity: 0; }
+        .moon-icon-svg { opacity: 0; } body.dark .moon-icon-svg { opacity: 1; }
+
+        .settings-btn {
+            cursor: pointer; width: 40px; height: 40px; border-radius: 50%;
+            background: rgba(255,255,255,0.15); display: flex; align-items: center;
+            justify-content: center; transition: background 0.3s ease;
+        }
+        .settings-btn:hover { background: rgba(255,255,255,0.25); }
+
+        .settings-dropdown {
+            position: absolute; top: 90px; right: 48px; width: 320px;
+            background: white; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            overflow: hidden; display: none; z-index: 1000;
+        }
+        body.dark .settings-dropdown { background: #1e293b; box-shadow: 0 10px 30px rgba(0,0,0,0.4); }
+        .settings-dropdown.show { display: block; }
+
+        .profile-section { padding: 24px; text-align: center; border-bottom: 1px solid #e2e8f0; }
+        body.dark .profile-section { border-bottom: 1px solid #334155; }
+        .avatar-grid {
+            display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 16px;
+        }
+        .avatar-option {
+            width: 48px; height: 48px; border-radius: 50%; overflow: hidden;
+            cursor: pointer; border: 3px solid transparent; transition: border 0.3s ease;
+        }
+        .avatar-option.selected { border: 3px solid #3b82f6; }
+        .avatar-option img { width: 100%; height: 100%; object-fit: cover; }
+        .current-avatar { width: 80px; height: 80px; border-radius: 50%; overflow: hidden;
+            margin: 0 auto 16px; border: 4px solid #3b82f6; }
+        .current-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .username { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+
+        .settings-list { list-style: none; }
+        .settings-item {
+            padding: 16px 24px; display: flex; align-items: center; gap: 16px;
+            cursor: pointer; transition: background 0.3s ease;
+        }
+        .settings-item:hover { background: #f1f5f9; }
+        body.dark .settings-item:hover { background: #334155; }
+        .settings-item svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
+        .logout { color: #ef4444; }
+
+        main {
+            max-width: 800px; margin: 80px auto; padding: 0 32px;
+        }
+        .profile-card {
+            background: white; border-radius: 16px; padding: 48px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08); text-align: center;
+        }
+        body.dark .profile-card { background: #1e293b; box-shadow: 0 4px 20px rgba(0,0,0,0.4); }
+        .profile-avatar {
+            width: 150px; height: 150px; border-radius: 50%; overflow: hidden;
+            margin: 0 auto 24px; border: 6px solid #3b82f6;
+        }
+        .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .profile-name { font-size: 36px; font-weight: 700; margin-bottom: 8px; }
+        .profile-role { font-size: 20px; color: #64748b; margin-bottom: 40px; }
+        body.dark .profile-role { color: #94a3b8; }
+
+        .info-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px; text-align: left;
+        }
+        .info-item label {
+            display: block; font-weight: 600; color: #64748b; margin-bottom: 8px;
+        }
+        body.dark .info-item label { color: #94a3b8; }
+        .info-item span { font-size: 18px; font-weight: 500; }
+
+        /* Back Button */
+        .back-button-container {
+            text-align: center;
+            margin-top: 48px;
+        }
+        .back-btn {
+            padding: 14px 32px;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+        .back-btn:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            header { padding: 20px 24px; flex-direction: column; gap: 20px; text-align: center; }
+            .header-right { gap: 20px; }
+            main { margin: 40px auto; padding: 0 20px; }
+            .profile-card { padding: 32px; }
+            .settings-dropdown { right: 24px; width: 280px; top: 160px; }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <div class="title">My Profile</div>
+        <div class="header-right">
+            <div class="datetime" id="datetime"></div>
+            <div class="theme-toggle" id="themeToggle">
+                <div class="theme-icons">
+                    <svg class="theme-icon-svg sun-icon-svg" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="5"/>
+                        <line x1="12" y1="1" x2="12" y2="3"/>
+                        <line x1="12" y1="21" x2="12" y2="23"/>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                        <line x1="1" y1="12" x2="3" y2="12"/>
+                        <line x1="21" y1="12" x2="23" y2="12"/>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                    </svg>
+                    <svg class="theme-icon-svg moon-icon-svg" viewBox="0 0 24 24">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                </div>
+            </div>
+            <div class="settings-btn" id="settingsBtn">
+                <svg viewBox="0 0 24 24" width="24" height="24" stroke="white" stroke-width="2" fill="none">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Settings Dropdown -->
+        <div class="settings-dropdown" id="settingsDropdown">
+            <div class="profile-section">
+                <div class="current-avatar" id="currentAvatar">
+                    <img src="https://i.pravatar.cc/150?img=1" alt="Profile Avatar">
+                </div>
+                <div class="username">Admin User</div>
+                <div class="avatar-grid" id="avatarGrid">
+                    <!-- Avatars populated by JS -->
+                </div>
+            </div>
+            <ul class="settings-list">
+                <li class="settings-item" onclick="window.location.href='profile.html'">
+                    <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                    <span>View Profile</span>
+                </li>
+                <li class="settings-item" onclick="window.location.href='changepassword.html'">
+                    <svg viewBox="0 0 24 24"><path d="M12 1C8.68 1 6 3.68 6 7v2H5c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V11c0-1.1-.9-2-2-2h-1V7c0-3.32-2.68-6-6-6zm0 4c1.1 0 2 .9 2 2v2H10V7c0-1.1.9-2 2-2zm0 8c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2z"/></svg>
+                    <span>Change Password</span>
+                </li>
+                <li class="settings-item" id="themeOption">
+                    <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-9 9c0 4.97 4.03 9 9 9a9 9 0 0 0 0-18zm0 16c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg>
+                    <span>Toggle Theme</span>
+                </li>
+                <li class="settings-item logout" id="logoutOption">
+                    <svg viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.59L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+                    <span>Logout</span>
+                </li>
+            </ul>
+        </div>
+    </header>
+
+    <main>
+        <div class="profile-card">
+            <div class="profile-avatar" id="profileAvatar">
+                <img src="https://i.pravatar.cc/150?img=1" alt="Profile">
+            </div>
+            <h1 class="profile-name">Admin User</h1>
+            <p class="profile-role">Shop Administrator</p>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <label>Username</label>
+                    <span>admin</span>
+                </div>
+                <div class="info-item">
+                    <label>Email</label>
+                    <span>admin@shop.com</span>
+                </div>
+                <div class="info-item">
+                    <label>Shop Name</label>
+                    <span id="shopNameDisplay">My Shop</span>
+                </div>
+                <div class="info-item">
+                    <label>Member Since</label>
+                    <span>January 2025</span>
+                </div>
+            </div>
+
+            <!-- Back Button -->
+            <div class="back-button-container">
+                <button class="back-btn" onclick="window.location.href='home.html'">Back to Dashboard</button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Default avatars
+        const defaultAvatars = [
+            'https://i.pravatar.cc/150?img=1', 'https://i.pravatar.cc/150?img=5',
+            'https://i.pravatar.cc/150?img=8', 'https://i.pravatar.cc/150?img=12',
+            'https://i.pravatar.cc/150?img=15', 'https://i.pravatar.cc/150?img=20',
+            'https://i.pravatar.cc/150?img=25', 'https://i.pravatar.cc/150?img=30',
+            'https://i.pravatar.cc/150?img=35', 'https://i.pravatar.cc/150?img=40'
+        ];
+
+        let selectedAvatar = localStorage.getItem('selectedAvatar') || defaultAvatars[0];
+        document.querySelector('#profileAvatar img').src = selectedAvatar;
+        document.querySelector('#currentAvatar img').src = selectedAvatar;
+
+        // Populate avatar grid in dropdown
+        const avatarGrid = document.getElementById('avatarGrid');
+        defaultAvatars.forEach(src => {
+            const div = document.createElement('div');
+            div.className = 'avatar-option';
+            if (src === selectedAvatar) div.classList.add('selected');
+            const img = document.createElement('img');
+            img.src = src;
+            img.alt = 'Avatar';
+            div.appendChild(img);
+            div.addEventListener('click', () => {
+                selectedAvatar = src;
+                localStorage.setItem('selectedAvatar', src);
+                document.querySelector('#profileAvatar img').src = src;
+                document.querySelector('#currentAvatar img').src = src;
+                document.querySelectorAll('.avatar-option').forEach(opt => opt.classList.remove('selected'));
+                div.classList.add('selected');
+            });
+            avatarGrid.appendChild(div);
+        });
+
+        // Settings dropdown toggle
+        const settingsBtn = document.getElementById('settingsBtn');
+        const settingsDropdown = document.getElementById('settingsDropdown');
+        settingsBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            settingsDropdown.classList.toggle('show');
+        });
+        document.addEventListener('click', (e) => {
+            if (!settingsDropdown.contains(e.target) && !settingsBtn.contains(e.target)) {
+                settingsDropdown.classList.remove('show');
+            }
+        });
+
+        // Theme toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+        if (localStorage.getItem('theme') === 'dark') body.classList.add('dark');
+        themeToggle.addEventListener('click', () => {
+            body.classList.toggle('dark');
+            localStorage.setItem('theme', body.classList.contains('dark') ? 'dark' : 'light');
+        });
+        document.getElementById('themeOption').addEventListener('click', () => themeToggle.click());
+
+        // Logout
+        document.getElementById('logoutOption').addEventListener('click', () => {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('isLoggedIn');
+                localStorage.removeItem('shopName');
+                window.location.href = 'Login.html';
+            }
+        });
+
+        // Live Date & Time
+        function updateDateTime() {
+            const now = new Date();
+            const date = now.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            const time = now.toLocaleTimeString('en-US');
+            document.getElementById('datetime').innerText = `${date} | ${time}`;
+        }
+        updateDateTime();
+        setInterval(updateDateTime, 1000);
+
+        // Load shop name
+        const shopName = localStorage.getItem('shopName') || 'My Shop';
+        document.getElementById('shopNameDisplay').textContent = shopName;
+    </script>
+</body>
+</html>
